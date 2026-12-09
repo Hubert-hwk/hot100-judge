@@ -76,15 +76,12 @@ const $ = (id) => document.getElementById(id);
 /* ---------------- 数据加载 ---------------- */
 
 async function fetchJson(url) {
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), 8000);
-  try {
-    const resp = await fetch(url, { signal: ctrl.signal, cache: 'no-store' });
-    if (!resp.ok) throw new Error(`${url} 返回状态 ${resp.status}`);
-    return await resp.json();
-  } finally {
-    clearTimeout(timer);
-  }
+  const resp = await fetch(url, {
+    signal: AbortSignal.timeout(8000),
+    cache: 'no-store',
+  });
+  if (!resp.ok) throw new Error(`${url} 返回状态 ${resp.status}`);
+  return await resp.json();
 }
 
 async function loadData() {
@@ -320,7 +317,7 @@ function renderCorePanel() {
   if (!core || !core.kind) {
     table.innerHTML = '<tr><td colspan="3" style="color:var(--muted)">该题核心代码模式数据整理中，敬请期待。</td></tr>';
     note.textContent = '';
-    $('coreTestList').innerHTML = '';
+    $('coreTestList').replaceChildren();
     $('coreTestCount').textContent = '';
     return;
   }
@@ -367,7 +364,7 @@ function renderSolution() {
   const langs = ['python3', 'cpp'];
   const has = langs.filter((l) => sol && sol[l]);
   if (!has.length) {
-    $('solutionLangTabs').innerHTML = '';
+    $('solutionLangTabs').replaceChildren();
     $('solutionBody').innerHTML = '<div class="sol-empty">该题题解整理中，敬请期待。</div>';
     return;
   }
@@ -725,7 +722,8 @@ function setupResizer() {
 }
 
 function setupTheme() {
-  const saved = localStorage.getItem(THEME_KEY) || 'light';
+  const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  const saved = localStorage.getItem(THEME_KEY) || (prefersDark ? 'dark' : 'light');
   applyTheme(saved);
   $('themeBtn').addEventListener('click', () => {
     applyTheme(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');

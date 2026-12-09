@@ -1,5 +1,9 @@
 /* ============ 主题变量 ============ */
 :root {
+  color-scheme: light;
+  accent-color: var(--accent);
+  scrollbar-color: var(--line) transparent;
+  scrollbar-width: thin;
   --bg: #f2f5f8;
   --panel: #ffffff;
   --panel-2: #f8fafc;
@@ -27,6 +31,7 @@
 }
 
 [data-theme="dark"] {
+  color-scheme: dark;
   --bg: #0b1120;
   --panel: #111a2e;
   --panel-2: #0e1626;
@@ -61,6 +66,7 @@ body {
   margin: 0;
   color: var(--text);
   background: var(--bg);
+  font-variant-numeric: tabular-nums;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -761,4 +767,24 @@ textarea:focus { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent
   .mode-switch { width: 100%; }
   .mode-switch .seg-btn { flex: 1; }
   h2 { font-size: 22px; }
+}
+
+/* ============ 偏好与无障碍 ============ */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (forced-colors: active) {
+  .problem-item.active,
+  .tab-btn.active,
+  .seg-btn.active,
+  .primary-btn {
+    outline: 2px solid Highlight;
+  }
+  .progress-bar { background: Highlight; }
 }
